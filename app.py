@@ -71,6 +71,38 @@ def index():
     )
 
 
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
+@app.route("/terms")
+def terms():
+    return render_template("terms.html")
+
+
+@app.route("/robots.txt")
+def robots():
+    return app.response_class("User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://casket-configurator.onrender.com/sitemap.xml\n", mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    base = "https://casket-configurator.onrender.com"
+    urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in ("/", "/privacy", "/terms"))
+    return app.response_class(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', mimetype="application/xml")
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_file(str(SRC / "static" / "favicon.ico"), mimetype="image/x-icon")
+
+
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("404.html"), 404
+
+
 @app.route("/api/import-art", methods=["POST"])
 def import_art():
     if "file" not in request.files:
